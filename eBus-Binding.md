@@ -86,5 +86,20 @@ Number Yield_Solar_Current		"Aktueller Ertrag[%.2f kW]"	<chart> 		(HeatingUnit,S
 Switch Send_Command					"Befehl senden"	<wind> 		(HeatingUnit,Solar_Chart) 	{ ebus="data:50 05 33 10 12"}
 ```
 ## Logging
+Da es bei dem eBus Binding noch viel zu erforschen gibt, wurde eine mehrstufiges Logging implementiert um die Menge an Daten auswerten zu können. Hierzu gibt es speziell beim Parser mehrere Logger.
+```
+org.openhab.binding.ebus.parser.EBusTelegramParser 
 
-## Parseer anpassen
+org.openhab.binding.ebus.parser.Analyses
+INFO  - Gibt empfangene/gültige Telegramme als Hex-String aus
+DEBUG - Zeigt alle Konfigurationseintrage mit dem Kommentar an
+TRACE - Zeigt jeden einzelne ID mit Wert an
+
+org.openhab.binding.ebus.parser.BruteForce
+TRACE  - Schaltet die Brutforce Ausgabe für unbekannte Telegramme ein
+```
+
+## Parser anpassen
+Der Parser kann durch das setzen der Konfiguration ``ebus:parserUrl`` in der ``openhab.cfg`` Datei eine andere Parser-Konfiguration verwenden. Dies ist geeignet um unbekannte Telegramme des eBus Protokolls zu implementieren. Der Aufbau der Datei kann in der Datei [ebus-configuration.json](https://github.com/csowada/openhab-bindings/blob/master/org.openhab.binding.ebus/src/META-INF/ebus-configuration.json) nachgesehen werden. Eine Beschreibung des Formats finden Sie unter [[eBus Parser Konfiguration| eBus-Parser-Config]].
+
+Resultate nehme ich gerne direkt in das Binding auf.

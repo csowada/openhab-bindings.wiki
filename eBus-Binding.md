@@ -1,7 +1,7 @@
 ## Einleitung
 Das eBus Binding kann durch einen eBus-Adapter Daten aus einer Heizungsanlage lesen und schreiben. Die Hersteller Wolf, Kromschröder, Vaillant usw. verwenden eBus als Kommunikationsprotokoll zwischen den Komponenten der Heizung.
 
-## Vorraussetung
+## Vorraussetzung
 - openHAB 1.5 (Ältere Versionen sollten aber laufen)
 - Oracle Java 1.7 oder höher (JavaScript Engine wird verwendet! [Link](http://www.oracle.com/technetwork/articles/java/jf14-nashorn-2126515.html))
 - eBus Adapter ([Beispiele](http://ebus.webhop.org/twiki/bin/view.pl/EBus/EBusKonverter) - Seite langsam!)
@@ -23,7 +23,7 @@ ebus:serialPort=COM2
 #ebus:parserUrl=platform:/base/../configurations/ebus-config.json
 ```
 
-## Items Konfigurieren
+## Items konfigurieren
 Das eBus Protokoll wird direkt durch das Binding ausgelesen und ausgewertet, so das die gelesenen Werte direkt per ID zur Verfügung stehen. Die IDs können Sie immer aktuell in der Datei [ebus-configuration.json](https://github.com/csowada/openhab-bindings/blob/master/org.openhab.binding.ebus/src/META-INF/ebus-configuration.json) finden.
 
 ### Werte per ID lesen
@@ -31,6 +31,7 @@ Das eBus Protokoll wird direkt durch das Binding ausgelesen und ausgewertet, so 
 ebus="id:temp_ww"
 ```
 Hier ein Auszug der wichtigsten IDs.
+
 ID               | Beschreibung
 ---              | --- 
 temp_outdoor     | Temperatur - Aussen
@@ -43,14 +44,47 @@ temp_reservoir_1 | Temperatur - Speicher1(Solar)
 system_pressure  | Anlagendruck
 no_of_firing     | Anzahl der Zündungen
 
-### Werte RAW lesen
-Aktuell noch nicht implementiert!
+### Werte lesen (RAW)
+_Aktuell noch nicht implementiert!_
 ```
 ebus="filter: XX XX 50 05 XX, type:data2c, pos:6, bit:0"
 ```
 
-### Schreiben RAW
+### Werte schreiben (RAW)
 
 ```
 ebus="data:50 05 CC FA"
 ```
+
+### Beispiele
+Hier ein Beispiel um wichtige Heizungsdaten anzuzeigen.
+```
+Group HeatingUnit	(All)
+Group Solar_Chart													(HeatingUnit)
+
+Number Temperature_Warm_Wather		"Warmwasser [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:ww_temp"}
+Number Temperature_T_Warm_Wather	"Warmwasser (Soll)[%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:soll_ww"}
+Number Temperature_Heat_Vessel		"Kesseltemperatur [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:temp_vessel"}
+Number Temperature_Heat_Return		"Hz. Rücklauf [%.1f °C]"	<temperature> 	(HeatingUnit) 	{ ebus="id:temp_return"}
+
+Number Temperature_Heat_Exhaust		"Abgastempertatur [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:temp_exhaust"}
+Number Pressure_Heating_System		"Anlagendruck [%.2f bar]"	<temperature> 		(HeatingUnit) 	{ ebus="id:system_pressure"}
+Number Temperature_Outdoor			"Aussentemp. [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:temp_outside"}
+
+Switch Status_Heating_Alarm			"Alarm"	<siren> 		(HeatingUnit) 	{ ebus="id:state_alarm"}
+Switch Status_Heating_Fire			"Hz. Flamme"	<fire> 		(HeatingUnit) 	{ ebus="id:state_flame"}
+Number Status_Heating				"Hz. Status [%s]"	<settings>	(HeatingUnit) 	{ ebus="id:status_auto_stroker"}
+
+Switch Solar_Pump					"Solar Pumpe"	<switch> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:solar_pump"}
+Number Temperature_Solar_Collector	"Sol. Kollektor Temp. [%.1f °C]"	<temperature> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:temp_collector"}
+Number Temperature_Solar_Return		"Sol. Rücklauf Temp. [%.1f °C]"	<temperature> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:e1"}
+Number Temperature_Solar_Reservoir	"Sol. Speicher Temp. [%.1f °C]"	<temperature> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:temp_reservoir_1"}
+
+Number Yield_Solar_Yield_Sum	"Sol. Gesamtertrag [%.1f kW/h]"	<chart> 		(HeatingUnit) 	{ ebus="id:yield_sum"}
+Number Yield_Solar_Yield_Day	"Sol. Tagesertrag [%.2f kW/h]"	<chart> 		(HeatingUnit) 	{ ebus="id:yield_day"}
+Number Yield_Solar_Current		"Aktueller Ertrag[%.2f kW]"	<chart> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:solar_current"}
+Switch Send_Command					"Befehl senden"	<wind> 		(HeatingUnit,Solar_Chart) 	{ ebus="data:50 05 33 10 12"}
+```
+## Logging
+
+## Parseer anpassen

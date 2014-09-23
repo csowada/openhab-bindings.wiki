@@ -1,1 +1,2 @@
-Installation
+Bindings
+ * [[eBus Binding|eBus-Binding]]

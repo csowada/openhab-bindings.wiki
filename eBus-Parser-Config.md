@@ -1,5 +1,5 @@
 ## Beispiel
-
+![Telegramme parsen](https://github.com/csowada/openhab-bindings/raw/master/documents/images/ebus-parser1.png)
 ```JavaScript
 [
 	{

@@ -18,6 +18,9 @@ ebus:serialPort=COM2
 #ebus:hostname=myhostname
 #ebus:port=22
 
+# Master ID for eBus access, not used yet.
+#ebus:masterId=0xFF
+
 # Custom parser configuration file
 # This example tries to load a configuration ${openhab_home}/configurations/ebus-config.json
 #ebus:parserUrl=platform:/base/../configurations/ebus-config.json
@@ -44,16 +47,22 @@ temp_reservoir_1 | Temperatur - Speicher1(Solar)
 system_pressure  | Anlagendruck
 no_of_firing     | Anzahl der Zündungen
 
-### Werte lesen (RAW)
+### Werte lesen (direkt, ohne Parser)
 _Aktuell noch nicht implementiert!_
 ```
 ebus="filter: XX XX 50 05 XX, type:data2c, pos:6, bit:0"
 ```
 
 ### Werte schreiben (RAW)
-
+Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byter in diesem Fall jeder beliebige Wert sein.
 ```
-ebus="data:50 05 CC FA"
+ebus="data:30 08 50 22 03 CC 0E 00 8D"
+```
+
+#### Werte schreiben (Polling)
+_Aktuell noch nicht implementiert!_
+```
+ebus="data:30 08 50 22 03 CC 0E 00 8D, auto_refresh:60"
 ```
 
 ### Beispiele

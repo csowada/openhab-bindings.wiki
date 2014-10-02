@@ -18,12 +18,19 @@ ebus:serialPort=COM2
 #ebus:hostname=myhostname
 #ebus:port=22
 
-# Master ID for eBus access, not used yet.
-#ebus:masterId=0xFF
-
 # Custom parser configuration file
 # This example tries to load a configuration ${openhab_home}/configurations/ebus-config.json
 #ebus:parserUrl=platform:/base/../configurations/ebus-config.json
+
+# Load different parser, currently supported
+# >> common - All telegrams defined by eBus interest group
+# >> wolf - All telegrams specified by Wolf/Kromschröder
+# >> vaillant - All telegrams specified by Vaillant
+# >> testing -  All unknown or test telegrams
+# >> custom - Use configuration defined by ebus:parserUrl
+# default uses common and all vendor specified telegrams
+#ebus:parser=common,wolf,testing,custom
+
 ```
 
 ## Items konfigurieren
@@ -54,15 +61,21 @@ ebus="filter: XX XX 50 05 XX, type:data2c, pos:6, bit:0"
 ```
 
 ### Werte schreiben (RAW)
-Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byter in diesem Fall jeder beliebige Wert sein.
+Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byte in diesem Fall jeder beliebige Wert sein.
 ```
 ebus="data:30 08 50 22 03 CC 0E 00 8D"
 ```
 
-#### Werte schreiben (Polling)
-_Aktuell noch nicht implementiert!_
+#### Werte nach Status schreiben
+Schreibt ein Telegramm nach Status des Items, daher kann für ein Schalter ein Telegramm für ``OFF`` und ein Telegramm für ``ON`` usw. festgelegt werden. Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byte in diesem Fall jeder beliebige Wert sein.
 ```
-ebus="data:30 08 50 22 03 CC 0E 00 8D, auto_refresh:60"
+ebus="data-ON:30 08 50 22 03 CC 0E 00 8D, data-OFF:30 08 50 22 03 CC 0E 01 8E"
+```
+
+#### Werte schreiben (Polling)
+Schreibt das Telegramm alle nn Sekunden auf den eBus. Der optionale ``id`` Parameter kann gesetzt werden um gleichzeitig auf das Telegramm mit Wert zu warten. Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byte in diesem Fall jeder beliebige Wert sein. 
+```
+ebus="id:temp_vessel, data:30 08 50 22 03 CC 0E 00 8D, refresh:60"
 ```
 
 ### Beispiele
@@ -71,13 +84,13 @@ Hier ein Beispiel um wichtige Heizungsdaten anzuzeigen.
 Group HeatingUnit	(All)
 Group Solar_Chart													(HeatingUnit)
 
-Number Temperature_Warm_Wather		"Warmwasser [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:ww_temp"}
+Number Temperature_Warm_Wather		"Warmwasser [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:id:ww_temp, data:FF 08 50 22 03 CC 0E 00 00, refresh:60"}
 Number Temperature_T_Warm_Wather	"Warmwasser (Soll)[%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:soll_ww"}
 Number Temperature_Heat_Vessel		"Kesseltemperatur [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:temp_vessel"}
 Number Temperature_Heat_Return		"Hz. Rücklauf [%.1f °C]"	<temperature> 	(HeatingUnit) 	{ ebus="id:temp_return"}
 
-Number Temperature_Heat_Exhaust		"Abgastempertatur [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:temp_exhaust"}
-Number Pressure_Heating_System		"Anlagendruck [%.2f bar]"	<temperature> 		(HeatingUnit) 	{ ebus="id:system_pressure"}
+Number Temperature_Heat_Exhaust		"Abgastempertatur [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:id:temp_exhaust, data:FF 08 50 22 03 CC 1D 27 00, refresh:60"}
+Number Pressure_Heating_System		"Anlagendruck [%.2f bar]"	<temperature> 		(HeatingUnit) 	{ ebus="id:system_pressure, data:FF 08 50 22 03 CC 1A 27 00, refresh:60"}
 Number Temperature_Outdoor			"Aussentemp. [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:temp_outside"}
 
 Switch Status_Heating_Alarm			"Alarm"	<siren> 		(HeatingUnit) 	{ ebus="id:state_alarm"}
@@ -89,10 +102,13 @@ Number Temperature_Solar_Collector	"Sol. Kollektor Temp. [%.1f °C]"	<temperatur
 Number Temperature_Solar_Return		"Sol. Rücklauf Temp. [%.1f °C]"	<temperature> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:e1"}
 Number Temperature_Solar_Reservoir	"Sol. Speicher Temp. [%.1f °C]"	<temperature> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:temp_reservoir_1"}
 
-Number Yield_Solar_Yield_Sum	"Sol. Gesamtertrag [%.1f kW/h]"	<chart> 		(HeatingUnit) 	{ ebus="id:yield_sum"}
-Number Yield_Solar_Yield_Day	"Sol. Tagesertrag [%.2f kW/h]"	<chart> 		(HeatingUnit) 	{ ebus="id:yield_day"}
-Number Yield_Solar_Current		"Aktueller Ertrag[%.2f kW]"	<chart> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:solar_current"}
+Number Yield_Solar_Yield_Sum		"Sol. Gesamtertrag [%.1f kW/h]"	<chart> 		(HeatingUnit) 	{ ebus="id:yield_sum"}
+Number Yield_Solar_Yield_Day		"Sol. Tagesertrag [%.2f kW/h]"	<chart> 		(HeatingUnit) 	{ ebus="id:yield_day"}
+Number Yield_Solar_Current			"Aktueller Ertrag[%.2f kW]"	<chart> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:solar_current"}
+
 Switch Send_Command					"Befehl senden"	<wind> 		(HeatingUnit,Solar_Chart) 	{ ebus="data:30 08 50 22 03 CC 0E 00 8D"}
+
+Switch Send_Command_ByState			"Befehl Status senden"	<wind> 		(HeatingUnit,Solar_Chart) 	{ ebus="data-ON:30 08 50 22 03 CC 0E 00 8D, data-OFF:30 08 50 22 03 CC 0E 01 8E"}
 ```
 ## Logging
 Da es bei dem eBus Binding noch viel zu erforschen gibt, wurde eine mehrstufiges Logging implementiert um die Menge an Daten auswerten zu können. Hierzu gibt es speziell beim Parser mehrere Logger.

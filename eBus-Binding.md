@@ -16,7 +16,7 @@ ebus:serialPort=COM2
 # TCP Hostname and Port
 # Warning: Only use ebus.hostname or ebus.serialPort
 #ebus:hostname=myhostname
-#ebus:port=22
+#ebus:port=5000
 
 # Custom parser configuration file
 # This example tries to load a configuration ${openhab_home}/configurations/ebus-config.json

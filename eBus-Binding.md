@@ -34,13 +34,13 @@ ebus:serialPort=COM2
 ```
 
 ## Items konfigurieren
-Das eBus Protokoll wird direkt durch das Binding ausgelesen und ausgewertet, so das die gelesenen Werte direkt per ID zur Verfügung stehen. Die IDs können Sie immer aktuell in der Datei [ebus-configuration.json](https://github.com/csowada/openhab-bindings/blob/master/org.openhab.binding.ebus/src/META-INF/ebus-configuration.json) finden.
+Das eBus Protokoll wird direkt durch das Binding ausgelesen und ausgewertet, so das die gelesenen Werte direkt per ID zur Verfügung stehen. Die IDs und Klassem können Sie immer aktuell in den [Dateien](https://github.com/csowada/openhab-bindings/tree/master/org.openhab.binding.ebus/src/META-INF) finden.
 
 ### Werte per ID lesen
 ```
-ebus="id:temp_ww"
+ebus="id:temp_ww, class:common"
 ```
-Hier ein Auszug der wichtigsten IDs.
+Der Paramter "class" wir verwendet um mehrfach vorhandene Werte auf dem eBus zu unterscheiden. Auch können so verschiedene Hersteller unterschieden werden. Zusammen mit der ID sollen die Werte eindeutig abgefragt werden können. Hier ein Auszug der wichtigsten IDs.
 
 ID               | Beschreibung
 ---              | --- 
@@ -72,11 +72,20 @@ Schreibt ein Telegramm nach Status des Items, daher kann für ein Schalter ein T
 ebus="data-ON:30 08 50 22 03 CC 0E 00 8D, data-OFF:30 08 50 22 03 CC 0E 01 8E"
 ```
 
-#### Werte schreiben (Polling)
+#### Werte schreiben -ALT- (Polling)
 Schreibt das Telegramm alle nn Sekunden auf den eBus. Der optionale ``id`` Parameter kann gesetzt werden um gleichzeitig auf das Telegramm mit Wert zu warten. Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byte in diesem Fall jeder beliebige Wert sein. 
+
 ```
-ebus="id:temp_vessel, data:30 08 50 22 03 CC 0E 00 8D, refresh:60"
+ebus="id:temp_vessel, class:heating_kw, data:30 08 50 22 03 CC 0E 00 8D, refresh:60"
 ```
+
+#### Werte schreiben -NEU- (Polling)
+--- Beschreibung folgt ---
+```
+ebus="id:temp_vessel, class:heating_kw, cmd:temp_vessel, dst:F1, src:FF, refresh:60"
+ebus="id:temp_vessel, class:heating_kw, cmd:temp_vessel, dst:F1, refresh:60"
+```
+
 
 ### Beispiele
 Hier ein Beispiel um wichtige Heizungsdaten anzuzeigen.

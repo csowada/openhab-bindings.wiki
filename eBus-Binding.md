@@ -39,88 +39,128 @@ ebus:serialPort=COM2
 ## Items konfigurieren
 Das eBus Protokoll wird direkt durch das Binding ausgelesen und ausgewertet, so das die gelesenen Werte direkt per ID zur Verfügung stehen. Die IDs und Klassem können Sie immer aktuell in den [Dateien](https://github.com/csowada/openhab-bindings/tree/master/org.openhab.binding.ebus/src/META-INF) finden.
 
-### Werte per ID lesen
-```
-ebus="id:temp_ww, class:common"
-```
-Der Paramter "class" wir verwendet um mehrfach vorhandene Werte auf dem eBus zu unterscheiden. Auch können so verschiedene Hersteller unterschieden werden. Zusammen mit der ID sollen die Werte eindeutig abgefragt werden können. Hier ein Auszug der wichtigsten IDs.
+### Parameter
 
-ID               | Beschreibung
----              | --- 
-temp_outdoor     | Temperatur - Aussen
-temp_boiler      | Temperatur - Speicher
-temp_return      | Temperatur - Rücklauf
-temp_vessel      | Temperatur - Kessel
-solar_current    | Ertrag- Solar aktuell
-temp_collector   | Temperatur - Kollektor (Solar)
-temp_reservoir_1 | Temperatur - Speicher1(Solar)
-system_pressure  | Anlagendruck
-no_of_firing     | Anzahl der Zündungen
-
-### Werte lesen (direkt, ohne Parser)
-_Aktuell noch nicht implementiert!_
-```
-ebus="filter: XX XX 50 05 XX, type:data2c, pos:6, bit:0"
-```
-
-### Werte schreiben (RAW)
-Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byte in diesem Fall jeder beliebige Wert sein.
-```
-ebus="data:30 08 50 22 03 CC 0E 00 8D"
-```
-
-#### Werte nach Status schreiben
-Schreibt ein Telegramm nach Status des Items, daher kann für ein Schalter ein Telegramm für ``OFF`` und ein Telegramm für ``ON`` usw. festgelegt werden. Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byte in diesem Fall jeder beliebige Wert sein.
-```
-ebus="data-ON:30 08 50 22 03 CC 0E 00 8D, data-OFF:30 08 50 22 03 CC 0E 01 8E"
-```
-
-#### Werte schreiben -ALT- (Polling)
-Schreibt das Telegramm alle nn Sekunden auf den eBus. Der optionale ``id`` Parameter kann gesetzt werden um gleichzeitig auf das Telegramm mit Wert zu warten. Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byte in diesem Fall jeder beliebige Wert sein. 
-
-```
-ebus="id:temp_vessel, class:heating_kw, data:30 08 50 22 03 CC 0E 00 8D, refresh:60"
-```
-
-#### Werte schreiben -NEU- (Polling)
---- Beschreibung folgt ---
-```
-ebus="id:temp_vessel, class:heating_kw, cmd:temp_vessel, dst:F1, src:FF, refresh:60"
-ebus="id:temp_vessel, class:heating_kw, cmd:temp_vessel, dst:F1, refresh:60"
-```
-
+Parameter    | Beschreibung
+---            | ---
+id            | Die ID gibt zusammen mit der Klasse ``class`` die zu lesenden Werte an. Dies ist nötig, da es auf dem Bus bestimmte Werte mehrfach mit unterscheidlicher Genauigkeit geben kann.
+class        | Zusammen mit ``id`` und/oder ``cmd`` lassen sich ähnliche Werte unterscheiden.
+cmd            | Der Befehl der verschickt werden soll. Dieser wird durch den Paramter ``class`` genauer unterschieden.
+dst            | Gibt das Ziel des Telegramms an. Bei einem Befehl wird sonst der Standard Wert FF oder der aus der openhab.cfg verwendet.
+src            | Gibt die Quelle des Telegramms an.
+refresh        | Hiermit wird der Befehl alle n Sekunden automatisch an den eBus übetragen (Polling)
+data        | Anstatt eines Befehls kann auch ein reines Daten-Telegramm verschickt werden. Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byte in diesem Fall jeder beliebige Wert sein.
+data-{STATE}| Hier gilt daas gleiche wie für ``data`` nur das dies bei einem bestimmten Zustand gesendet wird. Als Beispiel kann ein Schalter mit ``data-ON``und ``data-OFF`` zwei verschieden Telegramme je nach Zustand senden.
 
 ### Beispiele
+
+#### Werte vom eBus empfangen
+```
+id:no_of_firing, class:heating_kw, dst:08
+```
+Gibt den Wert ``no_of_firing`` (Anzahl der Zündungen) in der Klasse ``heating_kw`` (Heizung Wolf) zurück, wenn es an die eBus Adresse ``08`` geht. Diese werden nicht selbst abgerufen, sondern müssen von einem Teilnehmer übertragen werden. Optional kann auch der Paramter ``src`` angeben werden um auch die eBus Quelladresse einzuschränken.
+
+#### Regelmässig Werte vom eBus abrufen (Polling)
+```
+id:no_of_firing, class:heating_kw, cmd:no_of_firing, dst:08, src:FF, refresh:60
+```
+Hier gilt das gleiche wie im vorherigen Beispiel, nur das hier der Befehl ``no_of_firing`` aus der Klasse ``heating`` alle 60 Sekunden über den eBus gesendet wird (Polling). Wenn mit einem Befehl mehrere Werte eingelesen werden können, muss der Befehl nur einmal versendet werden.
+
+#### Telegramme direkt senden, gleichzeitig Werte abrufen
+```
+id:no_of_firing, class:heating_kw, data:FF 08 50 22 03 CC 1A 27 00
+```
+In diesem Beispiel wird ein Datenpaket über den eBus gesendet und ggfls. durch einen Empfänger beantwortet. Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byte in diesem Fall jeder beliebige Wert sein.
+Es wird aber empfohlen die ``cmd`` Paramter zu verwenden.
+
+#### Telegramme anhand von Item-Status senden, gleichzeitig Werte abrufen
+```
+id:no_of_firing, class:heating_kw, data-ON:FF 08 50 22 03 CC 1A 27 00, data-OFF:FF 08 50 22 03 CC 0E 00 00
+```
+Schreibt ein Telegramm nach Status des Items, daher kann für ein Schalter ein Telegramm für ``OFF`` und ein Telegramm für ``ON`` usw. festgelegt werden. Das letzte Byte wird durch den CRC Wert ersetzt, wenn es sich nicht um ``0xFF`` SYN Byte handelt. Daher kann das letzte Byte in diesem Fall jeder beliebige Wert sein.
+
+## Liste einiger IDs und Befehle
+
+ID                    | Class                | Command                | Beschreibung
+---                    | ---                | ---                    | ---
+temp_exhaust        | heating_kw        | temp_exhaust            | Abgas Temperatur
+temp_vessel            | heating_kw        | temp_vessel            | Kessel Temperatur
+temp_boiler            | heating_kw        | temp_boiler            | Warmwasser Temperatur
+temp_return            | heating_kw        | temp_return            | Rücklauf Temperatur
+performance_burner    | heating_kw        | performance            | Aktuelle Geräteleistung %
+performance_pump    | heating_kw        | performance_pump        | Aktuelle Pumpenleistung %
+system_pressure        | heating_kw        | system_pressure        | Anlagedruck
+fw_version            | heating_kw        | fw_version            | Firmware Version Brenner
+no_of_firing        | heating_kw        | no_of_firing            | Anz. Zündungen
+ionisation            | heating_kw        | ionisation            | Ionisation
+no_of_power_on        | heating_kw        | no_of_power_on        | Anz. Netz-Ein
+op_hrs_heating_unit    | heating_kw        | op_hrs_heating_unit    | Betriebsstunden Brenner
+op_hrs_supply        | heating_kw        | op_hrs_supply            | Betriebsstunden am Netz
+op_hrs_pump1        | heating_kw        | op_hrs_pump1            | Betriebsstunden Pumpe 1
+e1                    | solar_kw            | e1                    | Solar Rücklauf Temperatur
+solar_current        | solar_kw            | -BROADCAST-            | Aktuelle Solarleistung
+yield_day            |                    | -BROADCAST-            | Solar Tagesertrag
+yield_sum            |                    | -BROADCAST-            | Solar Gesamtertrag
+solar_status        | solar_kw            | -BROADCAST-            | Solarstatus (Bitmaske)
+solar_pump            |                    | -BROADCAST-            | Solarpumpe an
+temp_collector        |                    | -BROADCAST-            | Temperatur Kollektor
+temp_reservoir_1    |                    | -BROADCAST-            | Temperatur Speicher 1
+
+### Beispiele Item Konfiguration
 Hier ein Beispiel um wichtige Heizungsdaten anzuzeigen.
 ```
-Group HeatingUnit	(All)
-Group Solar_Chart													(HeatingUnit)
+/** Heizung **/
+Group HeatingUnit					"Heizung"												(All)
+Group Solar							"Solar"													(All)
 
-Number Temperature_Warm_Wather		"Warmwasser [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:id:ww_temp, data:FF 08 50 22 03 CC 0E 00 00, refresh:60"}
-Number Temperature_T_Warm_Wather	"Warmwasser (Soll)[%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:soll_ww"}
-Number Temperature_Heat_Vessel		"Kesseltemperatur [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:temp_vessel"}
-Number Temperature_Heat_Return		"Hz. Rücklauf [%.1f °C]"	<temperature> 	(HeatingUnit) 	{ ebus="id:temp_return"}
+Group SOL_Chart1																			(HeatingUnit)
+Group SOL_Chart2																			(HeatingUnit)
+Group HU_Chart1																				(HeatingUnit)
+Group HU_Chart2																				(HeatingUnit)
+Number HU_Temp_Warm_Wather			"Warmwasser Temp[%.1f °C]"			<__temperature>		(HeatingUnit,SOL_Chart1)	{ ebus="id:temp_boiler, class:heating_kw"}
+Number HU_Temp_M_Warm_Wather		"Warmwassermin. Temp[%.1f °C]"		<__temperature>		(HeatingUnit)				{ ebus="id:temp_t_boiler, class:controller"}
+Number HU_Temp_T_Warm_Wather		"Warmwasser Temp(Soll)[%.1f °C]"	<__temperature>		(HeatingUnit)				{ ebus="id:temp_t_boiler, class:controller2, src:F1"}
 
-Number Temperature_Heat_Exhaust		"Abgastempertatur [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:id:temp_exhaust, data:FF 08 50 22 03 CC 1D 27 00, refresh:60"}
-Number Pressure_Heating_System		"Anlagendruck [%.2f bar]"	<temperature> 		(HeatingUnit) 	{ ebus="id:system_pressure, data:FF 08 50 22 03 CC 1A 27 00, refresh:60"}
-Number Temperature_Outdoor			"Aussentemp. [%.1f °C]"	<temperature> 		(HeatingUnit) 	{ ebus="id:temp_outside"}
+Number HU_Temp_Heat_Vessel			"Kesseltemperatur [%.1f °C]"		<__temperature>		(HeatingUnit,HU_Chart1)		{ ebus="id:temp_vessel, class:auto_stroker, src:03"}
+Number HU_Temp_T_Heat_Vessel		"Kesseltemperatur (Soll) [%.1f °C]"	<__temperature>		(HeatingUnit,HU_Chart1)		{ ebus="id:temp_t_vessel, class:controller"}
+Number HU_Temp_Heat_Return			"Hz. Rücklauf [%.1f °C]"			<__temperature>		(HeatingUnit,HU_Chart1)		{ ebus="id:temp_return, class:heating_kw"}
+Number HU_Temp_Heat_Exhaust			"Abgastempertatur [%.1f °C]"		<__temperature>		(HeatingUnit)				{ ebus="id:temp_exhaust, class:heating_kw"}
+Number HU_Temp_AvgOutdoor			"Gem. Aussentemp. [%.1f °C]"		<__temperature>		(HeatingUnit)				{ ebus="id:temp_outdoor, class:controller2, src:F1"}
+Number HU_Temp_Outdoor				"Aussentemp. [%.1f °C]"				<__temperature>		(HeatingUnit)				{ ebus="id:temp_outdoor, class:controller2, src:03"}
 
-Switch Status_Heating_Alarm			"Alarm"	<siren> 		(HeatingUnit) 	{ ebus="id:state_alarm"}
-Switch Status_Heating_Fire			"Hz. Flamme"	<fire> 		(HeatingUnit) 	{ ebus="id:state_flame"}
-Number Status_Heating				"Hz. Status [%s]"	<settings>	(HeatingUnit) 	{ ebus="id:status_auto_stroker"}
+/** Heizung - Solar **/
+Switch SOL_Status_Pump				"Solar Pumpe"						<switch>			(Solar,SOL_Chart2)			{ ebus="id:solar_pump, class:solar_kw"}
+Number SOL_Temp_Collector			"Sol. Kollektor Temp. [%.1f °C]"	<__temperature>		(Solar,SOL_Chart1)			{ ebus="id:temp_collector, class:solar_kw"}
+Number SOL_Temp_Return				"Sol. Rücklauf Temp. [%.1f °C]"		<__temperature>		(Solar,SOL_Chart1)			{ ebus="id:e1, class:solar_kw"}
+Number SOL_Temp_Reservoir			"Sol. Speicher Temp. [%.1f °C]"		<__temperature>		(Solar,SOL_Chart1)			{ ebus="id:temp_reservoir_1, class:solar_kw"}
+Number SOL_Yield_Sum				"Sol. Gesamtertrag [%.1f kW/h]"		<__bar_chart>		(Solar)						{ ebus="id:yield_sum, class:solar_kw"}
+Number SOL_Yield_Day				"Sol. Tagesertrag [%.2f kW/h]"		<__bar_chart>		(Solar)						{ ebus="id:yield_day, class:solar_kw"}
+Number SOL_Yield_Current			"Aktueller Ertrag[%.2f kW]"			<__bar_chart>		(Solar,SOL_Chart2)			{ ebus="id:solar_current, class:solar_kw"}
 
-Switch Solar_Pump					"Solar Pumpe"	<switch> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:solar_pump"}
-Number Temperature_Solar_Collector	"Sol. Kollektor Temp. [%.1f °C]"	<temperature> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:temp_collector"}
-Number Temperature_Solar_Return		"Sol. Rücklauf Temp. [%.1f °C]"	<temperature> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:e1"}
-Number Temperature_Solar_Reservoir	"Sol. Speicher Temp. [%.1f °C]"	<temperature> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:temp_reservoir_1"}
+/** Heizung - Allg. Daten **/
+Number HU_Performance_Burner		"Geräteleistung [%s %%]"			<__bar_chart>		(HeatingUnit)				{ ebus="id:performance_burner, class:heating_kw"}
+Number HU_Performance_Pump			"Pumpe Leistung[%s %%]"				<__bar_chart>		(HeatingUnit)				{ ebus="id:performance_pump, class:heating_kw"}
+Number HU_No_Of_Firing				"Feuerungen[%s]"					<__bar_chart>		(HeatingUnit)				{ ebus="id:no_of_firing, class:heating_kw"}
+Number HU_Op_Hrs					"Betriebsstunden[%s h]"				<__bar_chart>		(HeatingUnit)				{ ebus="id:op_hrs_heating_unit, class:heating_kw"}
+Switch HU_Status_Alarm				"Alarm [MAP(yesno_de.map):%s]"		<siren>				(HeatingUnit)				{ ebus="id:state_alarm, class:auto_stroker, src:03"}
+Switch HU_Status_Fire				"Hz. Flamme [MAP(de.map):%s]"		<__gas2>			(HeatingUnit,HU_Chart1)		{ ebus="id:state_flame, class:auto_stroker, src:03"}
+Number HU_Status					"Hz. Status [%s]"					<settings>			(HeatingUnit)				{ ebus="id:status_auto_stroker, class:auto_stroker, src:03"}
+Number HU_Pressure_System			"Anlagendruck [%.2f bar]"			<__temperature>		(HeatingUnit)				{ ebus="id:system_pressure, class:heating_kw"}
+Number HU_FW_Version				"Version[%.2f]"						<__bar_chart>		(HeatingUnit)				{ ebus="id:fw_version, class:heating_kw"}
 
-Number Yield_Solar_Yield_Sum		"Sol. Gesamtertrag [%.1f kW/h]"	<chart> 		(HeatingUnit) 	{ ebus="id:yield_sum"}
-Number Yield_Solar_Yield_Day		"Sol. Tagesertrag [%.2f kW/h]"	<chart> 		(HeatingUnit) 	{ ebus="id:yield_day"}
-Number Yield_Solar_Current			"Aktueller Ertrag[%.2f kW]"	<chart> 		(HeatingUnit,Solar_Chart) 	{ ebus="id:solar_current"}
+/** Heizung Tests **/
+Number HU_StatusReq1	"Statusanforderung 1 [MAP(hu_status_request1_de.map):%s]"	<__temperature>	(HeatingUnit)		{ ebus="id:status_warm_req1, class:controller"}
+Number HU_StatusReq2	"Statusanforderung 2 [MAP(hu_status_request2_de.map):%s]"	<__temperature>	(HeatingUnit)		{ ebus="id:status_warm_req2, class:controller"}
 
-Switch Send_Command					"Befehl senden"	<wind> 		(HeatingUnit,Solar_Chart) 	{ ebus="data:30 08 50 22 03 CC 0E 00 8D"}
+Number HU_Status_Burner		"Brennerstatus [MAP(hu_CC5427_de.map):%s]"	<__temperature>		(HeatingUnit)				{ ebus="id:_w_unknown2, class:burnerw"}
+Number HU_Status_OpMode		"Betriebsart [MAP(hu_CC7301_de.map):%s]"	<__temperature>		(HeatingUnit)				{ ebus="id:_w_unknown4, class:burnerw"}
 
-Switch Send_Command_ByState			"Befehl Status senden"	<wind> 		(HeatingUnit,Solar_Chart) 	{ ebus="data-ON:30 08 50 22 03 CC 0E 00 8D, data-OFF:30 08 50 22 03 CC 0E 01 8E"}
+
+Number HU_Performance_Burner2		"Geräteleistung [%s %%]"			<__bar_chart>		(HeatingUnit,HU_Chart1)
+Number HU_Performance_Pump2			"Pumpe Leistung[%s %%]"				<__bar_chart>		(HeatingUnit,HU_Chart1)
+
+Number HU_PollingTest1				"Pollingtest1x [%s]"									(HeatingUnit)				{ ebus="id:fw_version2, data:FF 08 50 22 03 CC 9A 01 00, refresh:60"}
+Number HU_PollingTest2				"Pollingtest2 [%s]"										(HeatingUnit)				{ ebus="id:no_of_firing, class:heating_kw, cmd:no_of_firing, dst:08, refresh:10"}
 ```
 ## Logging
 Da es bei dem eBus Binding noch viel zu erforschen gibt, wurde eine mehrstufiges Logging implementiert um die Menge an Daten auswerten zu können. Hierzu gibt es speziell beim Parser mehrere Logger.

@@ -81,30 +81,47 @@ Schreibt ein Telegramm nach Status des Items, daher kann für ein Schalter ein T
 
 ## Liste einiger IDs und Befehle
 
-ID                    | Class                | Command                | Beschreibung
----                    | ---                | ---                    | ---
-temp_exhaust        | heating_kw        | temp_exhaust            | Abgas Temperatur
-temp_vessel            | heating_kw        | temp_vessel            | Kessel Temperatur
-temp_boiler            | heating_kw        | temp_boiler            | Warmwasser Temperatur
-temp_return            | heating_kw        | temp_return            | Rücklauf Temperatur
-performance_burner    | heating_kw        | performance            | Aktuelle Geräteleistung %
-performance_pump    | heating_kw        | performance_pump        | Aktuelle Pumpenleistung %
-system_pressure        | heating_kw        | system_pressure        | Anlagedruck
-fw_version            | heating_kw        | fw_version            | Firmware Version Brenner
-no_of_firing        | heating_kw        | no_of_firing            | Anz. Zündungen
-ionisation            | heating_kw        | ionisation            | Ionisation
-no_of_power_on        | heating_kw        | no_of_power_on        | Anz. Netz-Ein
-op_hrs_heating_unit    | heating_kw        | op_hrs_heating_unit    | Betriebsstunden Brenner
-op_hrs_supply        | heating_kw        | op_hrs_supply            | Betriebsstunden am Netz
-op_hrs_pump1        | heating_kw        | op_hrs_pump1            | Betriebsstunden Pumpe 1
-e1                    | solar_kw            | e1                    | Solar Rücklauf Temperatur
-solar_current        | solar_kw            | -BROADCAST-            | Aktuelle Solarleistung
-yield_day            |                    | -BROADCAST-            | Solar Tagesertrag
-yield_sum            |                    | -BROADCAST-            | Solar Gesamtertrag
-solar_status        | solar_kw            | -BROADCAST-            | Solarstatus (Bitmaske)
-solar_pump            |                    | -BROADCAST-            | Solarpumpe an
-temp_collector        |                    | -BROADCAST-            | Temperatur Kollektor
-temp_reservoir_1    |                    | -BROADCAST-            | Temperatur Speicher 1
+### Kromschröder/Wolf
+
+Diese Liste ist für Wolf Geräte und wurde aus meiner Heizung CSZ-2 ausgelesen.
+
+ID                     | Class             | Command                | Hersteller      | Beschreibung
+---                    | ---               | ---                    | ---             | ---
+temp_exhaust           | heating_kw        | temp_exhaust           | Kromsch./Wolf   | Abgas Temperatur
+temp_vessel            | heating_kw        | temp_vessel            | Kromsch./Wolf   | Kessel Temperatur
+temp_boiler            | heating_kw        | temp_boiler            | Kromsch./Wolf   | Warmwasser Temperatur
+temp_return            | heating_kw        | temp_return            | Kromsch./Wolf   | Rücklauf Temperatur
+performance_burner     | heating_kw        | performance            | Kromsch./Wolf   | Aktuelle Geräteleistung %
+performance_pump       | heating_kw        | performance_pump       | Kromsch./Wolf   | Aktuelle Pumpenleistung %
+system_pressure        | heating_kw        | system_pressure        | Kromsch./Wolf   | Anlagedruck
+fw_version             | heating_kw        | fw_version             | Kromsch./Wolf   | Firmware Version Brenner
+no_of_firing           | heating_kw        | no_of_firing           | Kromsch./Wolf   | Anz. Zündungen
+ionisation             | heating_kw        | ionisation             | Kromsch./Wolf   | Ionisation
+no_of_power_on         | heating_kw        | no_of_power_on         | Kromsch./Wolf   | Anz. Netz-Ein
+op_hrs_heating_unit    | heating_kw        | op_hrs_heating_unit    | Kromsch./Wolf   | Betriebsstunden Brenner
+op_hrs_supply          | heating_kw        | op_hrs_supply          | Kromsch./Wolf   | Betriebsstunden am Netz
+op_hrs_pump1           | heating_kw        | op_hrs_pump1           | Kromsch./Wolf   | Betriebsstunden Pumpe 1
+e1                     | solar_kw          | e1                     | Kromsch./Wolf   | Solar Rücklauf Temperatur
+solar_current          | solar_kw          | -BROADCAST-            | Kromsch./Wolf   | Aktuelle Solarleistung
+yield_day              |                   | -BROADCAST-            | Kromsch./Wolf   | Solar Tagesertrag
+yield_sum              |                   | -BROADCAST-            | Kromsch./Wolf   | Solar Gesamtertrag
+solar_status           | solar_kw          | -BROADCAST-            | Kromsch./Wolf   | Solarstatus (Bitmaske)
+solar_pump             |                   | -BROADCAST-            | Kromsch./Wolf   | Solarpumpe an
+temp_collector         |                   | -BROADCAST-            | Kromsch./Wolf   | Temperatur Kollektor
+temp_reservoir_1       |                   | -BROADCAST-            | Kromsch./Wolf   | Temperatur Speicher 1
+
+### Vaillant
+
+Hier eine unvollständige Liste für Vaillant Geräte. Hier benötige ich Hilfe von Vaillant Besitzern.
+
+ID                     | Class             | Command                | Hersteller      | Beschreibung
+---                    | ---               | ---                    | ---             | ---
+temp_ntc1              | water_v           | temp_ntc1              | Vaillant        | NTC Sensor 1
+temp_ntc2              | water_v           | temp_ntc2              | Vaillant        | NTC Sensor 2
+temp_ntc3              | water_v           | temp_ntc3              | Vaillant        | NTC Sensor 3
+temp_vessel            | heating_v         | temp_vessel            | Vaillant        | Kessel Temperatur
+temp_outdoor           | control_v         | temp_vessel            | Vaillant        | Aussentemperatur
+temp_return            | solar_v           | temp_return            | Vaillant        | Solar Rücklauf Temperatur
 
 ### Beispiele Item Konfiguration
 Hier ein Beispiel um wichtige Heizungsdaten anzuzeigen.

@@ -31,6 +31,9 @@ ebus:serialPort=COM2
 # default uses common and all vendor specified telegrams
 #ebus:parser=common,wolf,testing,custom
 
+# Set the sender id of this binding, default is "FF"
+#ebus:senderId=FF
+
 ```
 
 ## Items konfigurieren

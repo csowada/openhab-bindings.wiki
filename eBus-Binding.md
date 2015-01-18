@@ -1,3 +1,8 @@
+# ACHTUNG
+Das Binding wird nun hier weitergeführt, um offizieller Bestandteil von openhab werdn zu können. Dieser Quelltext wird nicht weiter gepflegt.
+[eBus binding](https://github.com/csowada/openhab/tree/ebus-init/bundles/binding/org.openhab.binding.ebus)
+
+
 ## Einleitung
 Das eBus Binding kann durch einen eBus-Adapter Daten aus einer Heizungsanlage lesen und schreiben. Die Hersteller Wolf, Kromschröder, Vaillant usw. verwenden eBus als Kommunikationsprotokoll zwischen den Komponenten der Heizung.
 
